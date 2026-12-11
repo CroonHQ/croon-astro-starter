@@ -1,0 +1,30 @@
+---
+/** An article in a list: its cover, date, author, title, and excerpt. */
+import CroonImage from './CroonImage.astro'
+import { formatDate } from '../lib/format'
+import type { Article } from '../lib/croon'
+
+interface Props {
+  article: Article
+  /** The title's heading level, one below the list's own heading. */
+  heading?: 'h2' | 'h3'
+}
+
+const { article, heading: Heading = 'h2' } = Astro.props
+---
+
+<article class="card">
+  <a class="card__link" href={`/blog/${article.slug}`}>
+    {
+      article.cover && (
+        <CroonImage class="card__image" asset={article.cover} sizes="(min-width: 900px) 33vw, 100vw" />
+      )
+    }
+    <p class="meta">
+      {article.date && <time datetime={article.date}>{formatDate(article.date)}</time>}
+      {article.author?.name && <span> · {article.author.name}</span>}
+    </p>
+    <Heading class="card__title">{article.title}</Heading>
+    {article.excerpt && <p class="card__excerpt">{article.excerpt}</p>}
+  </a>
+</article>

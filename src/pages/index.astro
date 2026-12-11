@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro'
+import ArticleCard from '../components/ArticleCard.astro'
+import { getArticles, getHome } from '../lib/croon'
+
+const [home, articles] = await Promise.all([getHome(), getArticles(3)])
+---
+
+<Layout>
+  <section class="hero">
+    <h1>{home?.title ?? 'Croon starter'}</h1>
+    {home?.intro && <p class="lead">{home.intro}</p>}
+  </section>
+  <section>
+    <h2 class="section-title">Latest articles</h2>
+    <div class="grid">
+      {articles.map((article) => <ArticleCard article={article} heading="h3" />)}
+    </div>
+    <p><a class="button" href="/blog">All articles</a></p>
+  </section>
+</Layout>

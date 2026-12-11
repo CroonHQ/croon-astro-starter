@@ -1,0 +1,61 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import CroonImage from '../../components/CroonImage.astro'
+import { getArticle, getArticles } from '../../lib/croon'
+import { formatDate } from '../../lib/format'
+
+/** One page per published article, written while the site builds. */
+export async function getStaticPaths() {
+  const articles = await getArticles()
+
+  return articles.map((article) => ({ params: { slug: article.slug! } }))
+}
+
+// Read here rather than passed from getStaticPaths, which `astro dev` keeps
+// between requests: in development each reload shows the article as it is.
+const article = await getArticle(Astro.params.slug)
+
+if (!article) return Astro.rewrite('/404')
+---
+
+<Layout seo={article.seo.meta}>
+  <article class="article">
+    <header>
+      {
+        article.date && (
+          <p class="meta">
+            <time datetime={article.date}>{formatDate(article.date)}</time>
+          </p>
+        )
+      }
+      <h1>{article.title}</h1>
+      {article.excerpt && <p class="lead">{article.excerpt}</p>}
+    </header>
+    {
+      article.cover && (
+        <CroonImage
+          class="article__cover"
+          asset={article.cover}
+          sizes="(min-width: 800px) 760px, 100vw"
+          priority
+        />
+      )
+    }
+    {/* Croon cleans HTML fields when they are saved, keeping only the toolbar's elements.
+        A Markdown field is not cleaned: render and sanitize it on the site instead. */}
+    <div class="prose" set:html={article.body ?? ''} />
+    {
+      article.author && (
+        <aside class="author">
+          {article.author.photo && (
+            <CroonImage class="author__photo" asset={article.author.photo} sizes="64px" />
+          )}
+          <div>
+            <p class="author__name">{article.author.name}</p>
+            {article.author.bio && <p class="author__bio">{article.author.bio}</p>}
+          </div>
+        </aside>
+      )
+    }
+  </article>
+</Layout>

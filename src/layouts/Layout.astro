@@ -1,0 +1,51 @@
+---
+/**
+ * Every page's frame. A page with an SEO field passes what Croon computes
+ * for it (`seo.meta`), and its `<head>` is written exactly as Croon says:
+ * the title with the site's suffix, every `<meta>` tag, and a canonical set
+ * by hand.
+ */
+import '../styles/global.css'
+import type { SeoMeta } from '../lib/croon.types'
+
+interface Props {
+  title?: string
+  seo?: SeoMeta
+}
+
+const { title, seo } = Astro.props
+const pageTitle = seo?.title ?? (title ? `${title} · Croon starter` : 'Croon starter')
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    {
+      seo ? (
+        <>
+          {seo.tags.map((tag) => <meta {...tag} />)}
+          {seo.links.map((link) => <link {...link} />)}
+        </>
+      ) : (
+        <meta name="description" content="An Astro site whose content comes from Croon." />
+      )
+    }
+  </head>
+  <body>
+    <header class="header">
+      <a class="header__brand" href="/">Croon starter</a>
+      <nav>
+        <a href="/blog">Blog</a>
+      </nav>
+    </header>
+    <main class="main">
+      <slot />
+    </main>
+    <footer class="footer">
+      Content from <a href="https://croon.dev">Croon</a>, a headless CMS for PHP hosting.
+    </footer>
+  </body>
+</html>

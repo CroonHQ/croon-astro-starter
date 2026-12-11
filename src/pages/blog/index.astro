@@ -1,0 +1,22 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import ArticleCard from '../../components/ArticleCard.astro'
+import { getArticles } from '../../lib/croon'
+
+const articles = await getArticles()
+---
+
+<Layout title="Blog">
+  <h1>Blog</h1>
+  {
+    articles.length > 0 ? (
+      <div class="grid">
+        {articles.map((article) => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+    ) : (
+      <p class="lead">No articles are published yet.</p>
+    )
+  }
+</Layout>
